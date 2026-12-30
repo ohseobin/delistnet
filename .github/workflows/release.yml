@@ -1,0 +1,65 @@
+name: Release
+on:
+  push:
+    branches: [v2, main]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version: stable, cache: false}
+      - working-directory: core
+        run: |
+          go test ./...
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui" -o ../DelistNet2.exe ./cmd/app
+      - uses: actions/upload-artifact@v4
+        with: {name: windows, path: DelistNet2.exe}
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version: stable, cache: false}
+      - run: ./mac-build.sh
+      - uses: actions/upload-artifact@v4
+        with: {name: mac, path: "out/*.zip"}
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version: stable, cache: false}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "17"}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: "8.11.1"}
+      - working-directory: android/bind
+        run: |
+          go install golang.org/x/mobile/cmd/gomobile@latest
+          go install golang.org/x/mobile/cmd/gobind@latest
+          export PATH="$PATH:$(go env GOPATH)/bin" ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          go get golang.org/x/mobile/bind@latest
+          mkdir -p ../app/libs
+          gomobile init
+          gomobile bind -target=android/arm64,android/arm -androidapi 29 -o ../app/libs/core.aar ./mobile
+      - run: |
+          gradle -p android assembleDebug --no-daemon
+          cp android/app/build/outputs/apk/debug/app-debug.apk DelistNet2.apk
+      - uses: actions/upload-artifact@v4
+        with: {name: android, path: DelistNet2.apk}
+  release:
+    needs: [windows, mac, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view v2.0.0 >/dev/null 2>&1 || gh release create v2.0.0 DelistNet2.exe DelistNet2-Mac-*.zip DelistNet2.apk --target "$GITHUB_SHA" --title "DelistNet 2.0.0" --notes "Test release. Contact: hello@delistapp.com"
