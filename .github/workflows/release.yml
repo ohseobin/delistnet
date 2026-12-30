@@ -66,4 +66,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release view v2.1.0 >/dev/null 2>&1 || gh release create v2.1.0 DelistNet2.exe DelistNet2-Mac-*.zip DelistNet2.apk DelistNet2-Linux-*.tar.gz --target "$GITHUB_SHA" --title "DelistNet 2.1.0" --notes "Contact: hello@delistapp.com"
+          gh release view v2.1.1 >/dev/null 2>&1 || gh release create v2.1.1 DelistNet2.exe DelistNet2-Mac-*.zip DelistNet2.apk DelistNet2-Linux-*.tar.gz --target "$GITHUB_SHA" --title "DelistNet 2.1.1" --notes "Contact: hello@delistapp.com"

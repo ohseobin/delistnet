@@ -1,7 +1,9 @@
 package main
 
 import (
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"syscall"
 )
@@ -73,6 +75,20 @@ func restore(all []saved, port string) error {
 	return nil
 }
 
+// openBrowser shows the control screen in its own window (Edge app mode),
+// falling back to the default browser.
 func openBrowser(url string) {
+	for _, env := range []string{"ProgramFiles(x86)", "ProgramFiles", "LocalAppData"} {
+		edge := filepath.Join(os.Getenv(env), "Microsoft", "Edge", "Application", "msedge.exe")
+		if _, err := os.Stat(edge); err != nil || os.Getenv(env) == "" {
+			continue
+		}
+		// A profile of its own, so the window size is honoured.
+		profile := filepath.Join(filepath.Dir(backupPath()), "window")
+		if exec.Command(edge, "--app="+url, "--user-data-dir="+profile, "--window-size=440,820",
+			"--no-first-run", "--no-default-browser-check").Start() == nil {
+			return
+		}
+	}
 	_ = exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
 }
