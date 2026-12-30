@@ -11,7 +11,7 @@ import (
 
 func main() {
 	listen := flag.String("listen", "127.0.0.1:8080", "loopback address to listen on")
-	doh := flag.String("doh", "https://cloudflare-dns.com/dns-query", "DNS-over-HTTPS URL")
+	doh := flag.String("doh", "https://1.1.1.1/dns-query", "DNS-over-HTTPS URL")
 	split := flag.Bool("split", false, "fragment the TLS ClientHello")
 	flag.Parse()
 
