@@ -1,0 +1,31 @@
+# Build output
+dist/
+core/dist/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Go
+core/vendor/
+*.prof
+
+# .NET / WPF
+windows-wpf/bin/
+windows-wpf/obj/
+windows-wpf/publish/
+*.user
+
+# Signing material - never commit keystores or signing properties
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

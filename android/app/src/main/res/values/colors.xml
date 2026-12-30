@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy">#102A7C</color>
+    <color name="navy_ink">#0D1E52</color>
+    <color name="slate">#3F5590</color>
+    <color name="muted">#4A5D8C</color>
+    <color name="mint">#3DF56D</color>
+    <color name="mint_ink">#0A3A26</color>
+    <color name="link">#1A4BB5</color>
+
+    <color name="sky_top">#B5DCFF</color>
+    <color name="sheet_bg">#F4F9FF</color>
+    <color name="card_bg">#FAFDFF</color>
+    <color name="note_mint">#D9F7E5</color>
+    <color name="note_ink">#0A3A26</color>
+    <color name="chip_idle">#F1F5FB</color>
+    <color name="chip_selected">#293DF56D</color>
+    <color name="scrim">#7A0D1E52</color>
+    <color name="timer_chip">#59102A7C</color>
+</resources>

@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- WindowsForms is enabled only for System.Windows.Forms.NotifyIcon (tray icon). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+
+    <RootNamespace>NetMode</RootNamespace>
+    <AssemblyName>NetMode</AssemblyName>
+
+    <Version>0.3.1</Version>
+    <AssemblyVersion>0.3.1.0</AssemblyVersion>
+    <FileVersion>0.3.1.0</FileVersion>
+    <InformationalVersion>0.3.1</InformationalVersion>
+    <Product>NetMode</Product>
+    <Company>anormal-kim</Company>
+    <Copyright>Copyright (c) 2026 anormal-kim</Copyright>
+    <Description>NetMode - mode-selectable network utility (DoH, SNI split, ECH) for Windows</Description>
+
+    <ApplicationIcon>..\installer\assets\NetMode.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);NU1701;WFAC010</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Bundled directly inside NetMode.exe so no external asset files are needed. -->
+    <None Remove="Assets\welcome-illustration.png" />
+    <None Remove="Assets\logo-mark.png" />
+    <None Remove="Assets\NetMode.ico" />
+    <Resource Include="Assets\welcome-illustration.png" />
+    <Resource Include="Assets\logo-mark.png" />
+    <Resource Include="Assets\NetMode.ico" />
+  </ItemGroup>
+
+</Project>

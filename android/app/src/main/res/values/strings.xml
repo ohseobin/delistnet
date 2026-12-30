@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DelistNet</string>
+    <string name="brand_mark">NET. Mode</string>
+
+    <!-- Welcome screen -->
+    <string name="welcome_title">Welcome to DelistNet</string>
+    <string name="lets_go">Let\'s Go</string>
+    <string name="cd_welcome_illustration">Three people using phones under a padlock connected to each device</string>
+
+    <!-- Home screen -->
+    <string name="status_not_connected">Not connected...</string>
+    <string name="status_connecting">Connecting...</string>
+    <string name="status_connected_fmt">Connected · %1$s</string>
+    <string name="detail_local_proxy_fmt">Local proxy · 127.0.0.1:%1$d</string>
+    <string name="detail_idle_fmt">Local proxy · 127.0.0.1:%1$d</string>
+    <string name="btn_connect">Connect</string>
+    <string name="btn_connecting">Connecting...</string>
+    <string name="btn_connected">Connected</string>
+    <string name="cd_connect_button">Connect DelistNet</string>
+    <string name="cd_disconnect_button">Disconnect DelistNet</string>
+    <string name="mode_doh">DoH</string>
+    <string name="mode_split">SNI Split</string>
+    <string name="mode_ech">ECH</string>
+    <string name="cd_signature_line">Connection state line</string>
+    <string name="nav_home">home</string>
+    <string name="nav_menu">menu</string>
+    <string name="cd_nav_home">Home</string>
+    <string name="cd_nav_menu">Open menu</string>
+    <string name="timer_zero">00:00:00</string>
+
+    <!-- Menu sheet -->
+    <string name="menu_kicker">NET. MODE</string>
+    <string name="menu_title">Menu</string>
+    <string name="cd_close_menu">Close menu</string>
+    <string name="section_local_proxy">LOCAL PROXY</string>
+    <string name="label_default_mode">Default mode</string>
+    <string name="label_doh_url">DoH server URL</string>
+    <string name="hint_doh_url">https://cloudflare-dns.com/dns-query</string>
+    <string name="help_doh_url">DNS-over-HTTPS endpoint used to resolve target hostnames.</string>
+    <string name="label_split_size">SNI split segment size</string>
+    <string name="help_split_size">2 = standard split inside the SNI hostname · up to 64 = finer chunks</string>
+    <string name="cd_split_minus">Decrease split segment size</string>
+    <string name="cd_split_plus">Increase split segment size</string>
+    <string name="label_proxy_port">Local proxy port</string>
+    <string name="hint_proxy_port">8080</string>
+    <string name="help_proxy_port">The VPN advertises 127.0.0.1 : &lt;port&gt; as the system HTTP proxy (1024–65535).</string>
+    <string name="note_loopback">Loopback only — the proxy listens on 127.0.0.1 and is never exposed to your local network.</string>
+    <string name="note_android_scope">Android routes apps that follow the system HTTP proxy (browsers, WebView, OkHttp and other proxy-aware apps) through this VPN. Apps that ignore the system proxy connect directly; no raw packets are forwarded.</string>
+    <string name="btn_save">Save changes</string>
+
+    <string name="section_updates">UPDATES</string>
+    <string name="label_update_check">GitHub release check</string>
+    <string name="update_not_checked">Not checked yet.</string>
+    <string name="update_checking">Checking GitHub...</string>
+    <string name="btn_check_updates">Check for updates</string>
+    <string name="link_open_releases">Open Releases ↗</string>
+
+    <string name="section_about">ABOUT</string>
+    <string name="about_version_fmt">Version v%1$s · engine %2$s</string>
+    <string name="about_privacy">No logs, no telemetry. Settings stay on this device.</string>
+    <string name="about_scope">DelistNet is a local HTTPS CONNECT proxy. On Android the VPN only advertises that proxy to apps that use the system HTTP proxy setting — browsers, WebView, OkHttp and most SDKs. Games, raw-socket tools and QUIC-only traffic bypass it. ECH mode reports HTTPS/SVCB advertisement and connects with standard TLS.</string>
+    <string name="btn_reset_welcome">Reset Welcome Screen</string>
+    <string name="link_github">GitHub repository ↗</string>
+
+    <!-- Feedback -->
+    <string name="toast_settings_saved">Settings saved</string>
+    <string name="error_doh_url">Enter a valid http:// or https:// DoH URL.</string>
+    <string name="error_port">Enter a port between 1024 and 65535.</string>
+    <string name="error_split_size">Split size must be between 2 and 64.</string>
+    <string name="update_up_to_date_fmt">Up to date — latest release %1$s.</string>
+    <string name="update_available_fmt">Update available: %1$s</string>
+    <string name="update_failed">Could not check for updates.</string>
+    <string name="update_dialog_title">Update available</string>
+    <string name="update_dialog_message_fmt">DelistNet %1$s is available on GitHub. Open the release page?</string>
+    <string name="action_open">Open</string>
+    <string name="action_later">Later</string>
+    <string name="error_vpn_permission">VPN permission was not granted.</string>
+    <string name="error_needs_android10">DelistNet\'s whole-device proxy needs Android 10 (API 29) or newer.</string>
+
+    <!-- Notification -->
+    <string name="notif_channel_name">DelistNet connection</string>
+    <string name="notif_channel_desc">Shows the active DelistNet connection and its timer.</string>
+    <string name="notif_title_connecting">DelistNet · Connecting...</string>
+    <string name="notif_title_connected">DelistNet · Connected</string>
+    <string name="notif_text_fmt">%1$s · VPN HTTP proxy 127.0.0.1:%2$d</string>
+    <string name="notif_action_disconnect">Disconnect</string>
+</resources>

@@ -1,0 +1,20 @@
+# Generated Go core AAR (built by scripts/build-core-aar.sh / CI)
+app/libs/*.aar
+app/libs/*.jar
+
+# Gradle / Android build output
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+captures/
+*.iml
+.idea/
+.cxx/
+
+# Signing material - never commit keystores or signing properties
+*.jks
+*.keystore
+*.p12
+keystore.properties
