@@ -1,0 +1,5 @@
+<resources>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="note">DNS is encrypted via 1.1.1.1. This is not a VPN: your provider can still see server IP addresses. Some apps ignore the proxy.</string>
+</resources>
