@@ -15,8 +15,12 @@ jobs:
         run: |
           go test ./...
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui" -o ../DelistNet2.exe ./cmd/app
+          for a in amd64 arm64; do
+            GOOS=linux GOARCH=$a CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../linux-$a/delistnet ./cmd/app
+            tar -C ../linux-$a -czf ../DelistNet2-Linux-$a.tar.gz delistnet
+          done
       - uses: actions/upload-artifact@v4
-        with: {name: windows, path: DelistNet2.exe}
+        with: {name: windows, path: "DelistNet2*"}
   mac:
     runs-on: macos-latest
     steps:
@@ -62,4 +66,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release view v2.0.2 >/dev/null 2>&1 || gh release create v2.0.2 DelistNet2.exe DelistNet2-Mac-*.zip DelistNet2.apk --target "$GITHUB_SHA" --title "DelistNet 2.0.2" --notes "Test release. Contact: hello@delistapp.com"
+          gh release view v2.1.0 >/dev/null 2>&1 || gh release create v2.1.0 DelistNet2.exe DelistNet2-Mac-*.zip DelistNet2.apk DelistNet2-Linux-*.tar.gz --target "$GITHUB_SHA" --title "DelistNet 2.1.0" --notes "Test release. Contact: hello@delistapp.com"

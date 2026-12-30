@@ -16,6 +16,8 @@ import (
 )
 
 const (
+	maxStale = time.Hour
+
 	typeA    = 1
 	typeAAAA = 28
 )
@@ -64,7 +66,9 @@ func (r *Resolver) Lookup(ctx context.Context, host string) ([]net.IP, error) {
 	host = strings.ToLower(strings.TrimSuffix(host, "."))
 
 	r.mu.Lock()
-	if e, ok := r.cache[host]; ok && time.Now().Before(e.expires) {
+	e, ok := r.cache[host]
+	age := time.Since(e.expires)
+	if ok && age < 0 {
 		r.mu.Unlock()
 		return e.ips, nil
 	}
@@ -76,6 +80,10 @@ func (r *Resolver) Lookup(ctx context.Context, host string) ([]net.IP, error) {
 		go r.run(host, c)
 	}
 	r.mu.Unlock()
+	// Recently expired: answer now and let the refresh finish on its own.
+	if ok && age < maxStale {
+		return e.ips, nil
+	}
 
 	select {
 	case <-c.done:

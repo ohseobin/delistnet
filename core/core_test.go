@@ -152,3 +152,17 @@ func TestSOCKS5AndHTTPShareAPort(t *testing.T) {
 		}
 	}
 }
+
+func TestExpiredAnswerIsServedWhileRefreshing(t *testing.T) {
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { <-release }))
+	defer srv.Close()
+	defer close(release)
+	res := NewResolver(srv.URL)
+	res.cache["old.test"] = entry{[]net.IP{net.IPv4(127, 0, 0, 1)}, time.Now().Add(-time.Minute)}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if ips, err := res.Lookup(ctx, "old.test"); err != nil || len(ips) != 1 {
+		t.Fatal(ips, err)
+	}
+}

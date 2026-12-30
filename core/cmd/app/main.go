@@ -1,4 +1,4 @@
-//go:build windows || darwin
+//go:build windows || darwin || linux
 
 // Command app is the one-button DelistNet app: it runs the proxy and serves
 // its control screen to the local browser.
