@@ -4,18 +4,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DelistNet</title>
 <style>
-body{margin:0;background:#0e1116;color:#e8eaed;font:16px/1.6 system-ui,sans-serif;text-align:center}
+html{color-scheme:light}body{margin:0;min-height:100vh;background:linear-gradient(160deg,#ffe9dc,#f1ebff 55%,#fff8f2);color:#2b2140;font:16px/1.6 system-ui,sans-serif;text-align:center}
 main{max-width:420px;margin:0 auto;padding:32px 20px}
-#go{width:180px;height:180px;border-radius:50%;border:4px solid #ffb454;background:none;color:inherit;font-size:1.3rem;margin:24px;cursor:pointer}
-#go.on{background:#ffb454;color:#111}
-.s{background:none;color:#9aa0a6;border:1px solid #333;border-radius:6px;padding:6px 12px;margin:4px;cursor:pointer}
-a{color:#ffb454}small{color:#9aa0a6;display:block;margin-top:24px}
+#go{width:180px;height:180px;border-radius:50%;border:10px solid #e6defc;background:#fff;color:#6b4eff;font-weight:700;box-shadow:0 14px 40px #6b4eff33;font-size:1.3rem;margin:24px;cursor:pointer}
+#go.on{background:#6b4eff;color:#fff}#time{font:600 2rem ui-monospace,monospace;margin:0;font-variant-numeric:tabular-nums}
+.s{background:none;color:#6f6784;border:1px solid #d9d0ec;border-radius:999px;padding:6px 12px;margin:4px;cursor:pointer}
+a{color:#6b4eff}small{color:#6f6784;display:block;margin-top:24px}
 </style>
 <main>
 <button class="s" id="lang">한국어 / English</button>
 <h1>DelistNet</h1>
 <button id="go"></button>
 <p id="state"></p>
+<p id="time">00:00:00</p>
 <button class="s" id="quit"></button>
 <small id="note"></small>
 <small><a href="mailto:hello@delistapp.com">hello@delistapp.com</a><br>Copyright © 2026 delistapp</small>
@@ -31,4 +32,6 @@ $('go').onclick=()=>call(on?'/disconnect':'/connect','POST');
 $('quit').onclick=async()=>{await call('/quit','POST');on=false;msg=T[lang].bye;draw()};
 $('lang').onclick=()=>{lang=lang==='ko'?'en':'ko';draw()};
 call('/status','GET');
+let since=0;
+setInterval(()=>{if(!on)since=0;else if(!since)since=Date.now();const n=since?Math.floor((Date.now()-since)/1000):0;$('time').textContent=[n/3600,n/60%60,n%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')},500);
 </script>
