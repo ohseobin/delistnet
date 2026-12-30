@@ -1,11 +1,17 @@
 package com.delistapp.delistnet
 
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.net.VpnService
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
+import android.widget.ImageView
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -29,6 +35,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, 24, 0, 24)
         })
+        box.addView(ImageView(this).apply { setImageResource(R.drawable.logo) }, LinearLayout.LayoutParams(dp(64), dp(64)))
         text("DelistNet", 32f)
         button = Button(this).apply {
             textSize = 24f
@@ -38,6 +45,14 @@ class MainActivity : Activity() {
         }
         box.addView(button, LinearLayout.LayoutParams(dp(180), dp(180)))
         text(getString(R.string.note), 14f)
+        box.addView(TextView(this).apply {
+            setText(R.string.ip)
+            gravity = Gravity.CENTER
+            textSize = 14f
+            setTextColor(0xFF6B4EFF.toInt())
+            setPadding(0, 24, 0, 24)
+            setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://get.delistapp.com/"))) }
+        })
         text("hello@delistapp.com\nCopyright © 2026 delistapp", 13f)
         setContentView(box)
     }
@@ -49,7 +64,24 @@ class MainActivity : Activity() {
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
+    private var pulse: ObjectAnimator? = null
+
     private fun draw(on: Boolean) {
+        if (on && pulse == null) {
+            pulse = ObjectAnimator.ofPropertyValuesHolder(button,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.06f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.06f)).apply {
+                duration = 900
+                repeatCount = ValueAnimator.INFINITE
+                repeatMode = ValueAnimator.REVERSE
+                start()
+            }
+        } else if (!on) {
+            pulse?.cancel()
+            pulse = null
+            button.scaleX = 1f
+            button.scaleY = 1f
+        }
         button.setText(if (on) R.string.disconnect else R.string.connect)
         button.setTextColor(if (on) 0xFFFFFFFF.toInt() else 0xFF6B4EFF.toInt())
         button.background = GradientDrawable().apply {

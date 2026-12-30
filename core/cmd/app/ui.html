@@ -2,6 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTgiIGZpbGw9IiM2YjRlZmYiLz48cGF0aCBkPSJNMjAgMTVoMTFjMTEgMCAxOCA3IDE4IDE3cy03IDE3LTE4IDE3SDIweiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjMyIiByPSI2IiBmaWxsPSIjZmZiMzhhIi8+PC9zdmc+">
 <title>DelistNet</title>
 <style>
 html{color-scheme:light}body{margin:0;min-height:100vh;background:linear-gradient(160deg,#ffe9dc,#f1ebff 55%,#fff8f2);color:#2b2140;font:16px/1.6 system-ui,sans-serif;text-align:center}
@@ -10,23 +11,29 @@ main{max-width:420px;margin:0 auto;padding:32px 20px}
 #go.on{background:#6b4eff;color:#fff}#time{font:600 2rem ui-monospace,monospace;margin:0;font-variant-numeric:tabular-nums}
 .s{background:none;color:#6f6784;border:1px solid #d9d0ec;border-radius:999px;padding:6px 12px;margin:4px;cursor:pointer}
 a{color:#6b4eff}small{color:#6f6784;display:block;margin-top:24px}
+#orb{position:relative;width:228px;height:228px;margin:0 auto;display:grid;place-items:center}#orb #go{margin:0;position:relative}
+#orb i{position:absolute;inset:24px;border-radius:50%;border:2px solid #6b4eff;opacity:0}
+#orb.on i{animation:wave 2.4s ease-out infinite}#orb.on i:nth-child(2){animation-delay:.8s}#orb.on i:nth-child(3){animation-delay:1.6s}
+@keyframes wave{from{transform:scale(1);opacity:.6}to{transform:scale(1.35);opacity:0}}
+@media(prefers-reduced-motion:reduce){#orb.on i{animation:none}}
 </style>
 <main>
 <button class="s" id="lang">한국어 / English</button>
-<h1>DelistNet</h1>
-<button id="go"></button>
+<h1><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTgiIGZpbGw9IiM2YjRlZmYiLz48cGF0aCBkPSJNMjAgMTVoMTFjMTEgMCAxOCA3IDE4IDE3cy03IDE3LTE4IDE3SDIweiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjMyIiByPSI2IiBmaWxsPSIjZmZiMzhhIi8+PC9zdmc+" alt="" width="40" height="40" style="vertical-align:-8px"> DelistNet</h1>
+<div id="orb"><i></i><i></i><i></i><button id="go"></button></div>
 <p id="state"></p>
 <p id="time">00:00:00</p>
 <button class="s" id="quit"></button>
 <small id="note"></small>
+<p id="ip"></p>
 <small><a href="mailto:hello@delistapp.com">hello@delistapp.com</a><br>Copyright © 2026 delistapp</small>
 </main>
 <script>
-const T={ko:{on:'해제',off:'연결',son:'연결됨',soff:'연결 안 됨',quit:'앱 종료',bye:'종료했습니다. 창을 닫아도 됩니다.',err:'실패: ',note:'DNS는 1.1.1.1로 암호화합니다. VPN이 아니어서 통신사는 접속한 서버의 IP를 볼 수 있습니다.'},
-en:{on:'Disconnect',off:'Connect',son:'Connected',soff:'Not connected',quit:'Quit app',bye:'Stopped. You can close this window.',err:'Failed: ',note:'DNS is encrypted via 1.1.1.1. This is not a VPN: your provider can still see server IP addresses.'}};
+const T={ko:{ip:'IP 주소를 바꾸고 싶다면 <a href="https://get.delistapp.com/" target="_blank" rel="noopener">블루파인 VPN</a>을 사용해 보세요.',on:'해제',off:'연결',son:'연결됨',soff:'연결 안 됨',quit:'앱 종료',bye:'종료했습니다. 창을 닫아도 됩니다.',err:'실패: ',note:'DNS는 1.1.1.1로 암호화합니다. VPN이 아니어서 통신사는 접속한 서버의 IP를 볼 수 있습니다.'},
+en:{ip:'Want to change your IP address? Try <a href="https://get.delistapp.com/" target="_blank" rel="noopener">Bluepine VPN</a>.',on:'Disconnect',off:'Connect',son:'Connected',soff:'Not connected',quit:'Quit app',bye:'Stopped. You can close this window.',err:'Failed: ',note:'DNS is encrypted via 1.1.1.1. This is not a VPN: your provider can still see server IP addresses.'}};
 let lang=navigator.language.startsWith('ko')?'ko':'en',on=false,msg='';
 const $=id=>document.getElementById(id);
-function draw(){const t=T[lang];document.documentElement.lang=lang;$('go').textContent=on?t.on:t.off;$('go').className=on?'on':'';$('state').textContent=msg||(on?t.son:t.soff);$('quit').textContent=t.quit;$('note').textContent=t.note}
+function draw(){const t=T[lang];document.documentElement.lang=lang;$('go').textContent=on?t.on:t.off;$('go').className=on?'on':'';$('orb').className=on?'on':'';$('ip').innerHTML=t.ip;$('state').textContent=msg||(on?t.son:t.soff);$('quit').textContent=t.quit;$('note').textContent=t.note}
 async function call(path,method){try{const r=await fetch(path,{method,headers:{'X-DelistNet':'1'}});if(!r.ok)throw new Error(await r.text());on=(await r.json()).connected;msg=''}catch(e){msg=T[lang].err+e.message}draw()}
 $('go').onclick=()=>call(on?'/disconnect':'/connect','POST');
 $('quit').onclick=async()=>{await call('/quit','POST');on=false;msg=T[lang].bye;draw()};
