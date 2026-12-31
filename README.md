@@ -20,4 +20,4 @@ Pushing to `main` builds all apps. The release tag is set in `.github/workflows/
 
 The Windows build adds [go-webview2](https://github.com/jchv/go-webview2) in CI.
 
-Contact: hello@delistapp.com · Copyright © 2026 delistapp
+Contact: hello@delistapp.com · Copyright © 2026 delistapp · Developer: 오서빈

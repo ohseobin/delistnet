@@ -53,7 +53,7 @@ class MainActivity : Activity() {
             setPadding(0, 24, 0, 24)
             setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://get.delistapp.com/"))) }
         })
-        text("hello@delistapp.com\nCopyright © 2026 delistapp", 13f)
+        text("hello@delistapp.com\nCopyright © 2026 delistapp\n개발자 오서빈", 13f)
         setContentView(box)
     }
 
