@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	maxStale = time.Hour
+	maxStale = 24 * time.Hour
 	// grace is how long the second address family may lag behind the first.
 	grace = 25 * time.Millisecond
 
@@ -292,4 +292,14 @@ func interleave(a, b []net.IP) []net.IP {
 		}
 	}
 	return out
+}
+
+// forget drops a cached answer that turned out not to work, reporting whether
+// there was one.
+func (r *Resolver) forget(host string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	_, ok := r.cache[host]
+	delete(r.cache, host)
+	return ok
 }

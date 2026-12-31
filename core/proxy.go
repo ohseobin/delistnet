@@ -33,6 +33,14 @@ func (p *Proxy) Dial(ctx context.Context, addr string) (net.Conn, error) {
 	if err != nil {
 		return nil, err
 	}
+	c, err := race(ctx, ips, port)
+	if err == nil || !p.Resolver.forget(host) {
+		return c, err
+	}
+	// The saved address may be out of date: look it up again, once.
+	if ips, err = p.Resolver.Lookup(ctx, host); err != nil {
+		return nil, err
+	}
 	return race(ctx, ips, port)
 }
 

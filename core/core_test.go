@@ -188,3 +188,30 @@ func TestSlowSecondFamilyDoesNotBlock(t *testing.T) {
 		t.Fatal(ips, err)
 	}
 }
+
+func TestOutdatedSavedAddressIsLookedUpAgain(t *testing.T) {
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+	_, port, _ := net.SplitHostPort(l.Addr().String())
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q, _ := io.ReadAll(r.Body)
+		if q[len(q)-3] == typeA {
+			q[7] = 1
+			q = append(q, 0xc0, 12, 0, 1, 0, 1, 0, 0, 1, 44, 0, 4, 127, 0, 0, 1)
+		}
+		q[2] = 0x81
+		w.Write(q)
+	}))
+	defer srv.Close()
+	res := NewResolver(srv.URL)
+	// Nothing listens on 127.0.0.2.
+	res.cache["moved.test"] = entry{[]net.IP{net.IPv4(127, 0, 0, 2)}, time.Now().Add(-2 * time.Hour)}
+	c, err := (&Proxy{Resolver: res}).Dial(context.Background(), net.JoinHostPort("moved.test", port))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Close()
+}
