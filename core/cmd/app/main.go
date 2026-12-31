@@ -91,7 +91,7 @@ func connect() error {
 func main() {
 	ui, err := net.Listen("tcp", uiAddr)
 	if err != nil { // already running: just show it
-		openBrowser("http://" + uiAddr)
+		showWindow("http://"+uiAddr, nil)
 		return
 	}
 	l, err := net.Listen("tcp", "127.0.0.1:"+proxyPort)
@@ -143,9 +143,8 @@ func main() {
 		json.NewEncoder(w).Encode(map[string]bool{"connected": connected})
 	})
 	go func() { log.Fatal(http.Serve(ui, h)) }()
-	openBrowser("http://" + uiAddr)
+	showWindow("http://"+uiAddr, quit) // returns when the app should exit
 
-	<-quit
 	mu.Lock()
 	defer mu.Unlock()
 	if err := disconnect(); err != nil {
