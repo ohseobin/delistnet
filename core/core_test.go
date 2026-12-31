@@ -166,3 +166,25 @@ func TestExpiredAnswerIsServedWhileRefreshing(t *testing.T) {
 		t.Fatal(ips, err)
 	}
 }
+
+func TestSlowSecondFamilyDoesNotBlock(t *testing.T) {
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q, _ := io.ReadAll(r.Body)
+		if q[len(q)-3] == typeAAAA {
+			<-release
+		} else {
+			q[7] = 1
+			q = append(q, 0xc0, 12, 0, 1, 0, 1, 0, 0, 1, 44, 0, 4, 127, 0, 0, 1)
+		}
+		q[2] = 0x81
+		w.Write(q)
+	}))
+	defer srv.Close()
+	defer close(release)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if ips, err := NewResolver(srv.URL).Lookup(ctx, "slow.test"); err != nil || len(ips) != 1 {
+		t.Fatal(ips, err)
+	}
+}

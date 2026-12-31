@@ -10,6 +10,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -17,6 +18,8 @@ import (
 
 const (
 	maxStale = time.Hour
+	// grace is how long the second address family may lag behind the first.
+	grace = 25 * time.Millisecond
 
 	typeA    = 1
 	typeAAAA = 28
@@ -26,6 +29,7 @@ const (
 // by TTL and shares one in-flight lookup between concurrent callers.
 type Resolver struct {
 	URL    string
+	Backup string // tried when URL cannot be reached
 	Client *http.Client
 
 	mu     sync.Mutex
@@ -44,14 +48,19 @@ type call struct {
 	err  error
 }
 
-// NewResolver returns a Resolver that keeps its HTTPS connection to url alive.
-func NewResolver(url string) *Resolver {
+// NewResolver returns a Resolver that keeps its HTTPS connection to server alive.
+func NewResolver(server string) *Resolver {
 	t := http.DefaultTransport.(*http.Transport).Clone()
 	t.Proxy = nil // never loop back through our own system proxy
 	t.MaxIdleConnsPerHost = 8
 	t.IdleConnTimeout = 5 * time.Minute
+	backup := ""
+	if server == "https://1.1.1.1/dns-query" {
+		backup = "https://1.0.0.1/dns-query"
+	}
 	return &Resolver{
-		URL:    url,
+		Backup: backup,
+		URL:    server,
 		Client: &http.Client{Transport: t, Timeout: 8 * time.Second},
 		cache:  map[string]entry{},
 		flight: map[string]*call{},
@@ -98,51 +107,90 @@ func (r *Resolver) run(host string, c *call) {
 	defer cancel()
 
 	type result struct {
-		ips []net.IP
-		ttl time.Duration
-		err error
+		ips   []net.IP
+		ttl   time.Duration
+		err   error
+		qtype uint16
 	}
-	query := func(qtype uint16, out chan<- result) {
-		ips, ttl, err := r.query(ctx, host, qtype)
-		out <- result{ips, ttl, err}
+	answers := make(chan result, 2)
+	for _, qtype := range []uint16{typeAAAA, typeA} {
+		go func() {
+			ips, ttl, err := r.query(ctx, host, qtype)
+			answers <- result{ips, ttl, err, qtype}
+		}()
 	}
-	six, four := make(chan result, 1), make(chan result, 1)
-	go query(typeAAAA, six)
-	go query(typeA, four)
-	a, b := <-six, <-four
+	// Do not let a slow second family hold up the connection: after grace,
+	// callers get what has arrived and the cache is completed afterwards.
+	var a, b result
+	published := false
+	first := <-answers
+	var second result
+	if len(first.ips) > 0 {
+		select {
+		case second = <-answers:
+		case <-time.After(grace):
+			c.ips, published = first.ips, true
+			close(c.done)
+			second = <-answers
+		}
+	} else {
+		second = <-answers
+	}
+	if a, b = first, second; a.qtype != typeAAAA {
+		a, b = b, a
+	}
 
-	c.ips = interleave(a.ips, b.ips)
+	all := interleave(a.ips, b.ips)
 	ttl := 10 * time.Minute
 	for _, res := range []result{a, b} {
 		if len(res.ips) > 0 && res.ttl < ttl {
 			ttl = res.ttl
 		}
 	}
-	if len(c.ips) == 0 {
-		c.err = errors.Join(a.err, b.err)
-		if c.err == nil {
-			c.err = fmt.Errorf("no address for %s", host)
+	var err error
+	if len(all) == 0 {
+		if err = errors.Join(a.err, b.err); err == nil {
+			err = fmt.Errorf("no address for %s", host)
 		}
+	}
+	if !published {
+		c.ips, c.err = all, err
 	}
 
 	r.mu.Lock()
 	delete(r.flight, host)
-	if c.err == nil {
+	if err == nil {
 		if len(r.cache) >= 4096 {
 			clear(r.cache)
 		}
-		r.cache[host] = entry{c.ips, time.Now().Add(max(ttl, 30*time.Second))}
+		r.cache[host] = entry{all, time.Now().Add(max(ttl, 30*time.Second))}
 	}
 	r.mu.Unlock()
-	close(c.done)
+	if !published {
+		close(c.done)
+	}
 }
 
 func (r *Resolver) query(ctx context.Context, host string, qtype uint16) ([]net.IP, time.Duration, error) {
+	if r.Backup == "" {
+		return r.ask(ctx, r.URL, host, qtype)
+	}
+	short, cancel := context.WithTimeout(ctx, 3*time.Second)
+	ips, ttl, err := r.ask(short, r.URL, host, qtype)
+	cancel()
+	var unreachable *url.Error
+	if errors.As(err, &unreachable) {
+		return r.ask(ctx, r.Backup, host, qtype)
+	}
+	return ips, ttl, err
+}
+
+func (r *Resolver) ask(ctx context.Context, server, host string, qtype uint16) ([]net.IP, time.Duration, error) {
 	msg, err := buildQuery(host, qtype)
 	if err != nil {
 		return nil, 0, err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, r.URL, bytes.NewReader(msg))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, server, bytes.NewReader(msg))
 	if err != nil {
 		return nil, 0, err
 	}

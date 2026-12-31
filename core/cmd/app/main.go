@@ -5,6 +5,7 @@
 package main
 
 import (
+	"context"
 	_ "embed"
 	"encoding/json"
 	"log"
@@ -103,6 +104,8 @@ func main() {
 	}
 	p := &core.Proxy{Resolver: core.NewResolver("https://1.1.1.1/dns-query"), Split: true}
 	go func() { log.Fatal(p.Serve(l)) }()
+	// Open the DNS connection now so the first page does not pay for it.
+	go p.Resolver.Lookup(context.Background(), "one.one.one.one")
 
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
